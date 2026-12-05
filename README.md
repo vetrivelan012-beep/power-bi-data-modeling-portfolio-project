@@ -2,7 +2,7 @@
 
 An end-to-end data modeling and ETL project. I took 15 raw Excel tables, cleaned and transformed them in Power Query, and built a multi-fact star schema (galaxy schema) with DAX measures and regional row-level security (RLS) in Power BI.
 
-![Model view](images/model_view.png)
+![Model view](images/model-view.png)
 
 ## Project Overview
 
@@ -86,7 +86,7 @@ Every `dim_` and `fact_` table is built from a reference to a raw query. The que
 - Step-by-step cleaning for the main tables: [Data Cleaning Log](docs/data_cleaning_log.md)
 - M code: [`power_query/`](power_query)
 
-![Power Query - dim_customer](images/power_query_dim_customer.png)
+![Power Query - dim_customer](images/power-query-dim-customer.png)
 
 ## DAX Calculations
 
