@@ -7,6 +7,7 @@
 //          and cities, remove technical columns, rename to
 //          snake_case, add customer_key, reorder columns
 // ============================================================
+
 let
     Source = CUST_MASTER,
     #"Filtered Rows" = Table.SelectRows(Source, each ([CustomerID] <> 9999)),
