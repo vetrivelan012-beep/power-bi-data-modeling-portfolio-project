@@ -7,6 +7,7 @@
 //          add product_key, remove technical columns,
 //          rename to snake_case, filter invalid products
 // ============================================================
+
 let
     Source = products,
     #"Filtered Rows" = Table.SelectRows(Source, each ([ProductCode] <> "ZZZ-000")),
