@@ -4,7 +4,7 @@ Data dictionary for the **Power BI Data Modeling Portfolio Project**.
 
 - **Schema type:** Multi-fact star schema (galaxy schema)
 - **Naming convention:** snake_case. Prefixes: `dim_` (dimension), `fact_` (fact), `_key` suffix (surrogate key)
-- **Source:** 15 raw Excel tables, cleaned in Power Query
+- **Source:** One Excel workbook with 15 raw tables, cleaned in Power Query
 - **Tables:** 7 dimensions, 6 facts, 2 support tables
 
 ---
@@ -26,7 +26,7 @@ Data dictionary for the **Power BI Data Modeling Portfolio Project**.
 | fact_campaign_spend | Fact | One campaign per date |
 | fact_promotion_coverage | Fact | One campaign-product pair |
 | fact_sales_targets | Fact | One revenue target per date |
-| security | Support | One region-user mapping |
+| security | Support | One user-region mapping |
 | _measures | Support | Holds DAX measures only |
 
 ---
@@ -103,7 +103,7 @@ Order attributes grouped into one small dimension.
 | priority | Order priority |
 
 ### dim_date
-Calendar table used by all fact tables for time analysis.
+Calendar table used by the fact tables for time analysis.
 
 | Column | Description |
 |---|---|
@@ -187,20 +187,7 @@ Revenue targets for comparing against actual sales.
 ## Support Tables
 
 ### security
-## Row-Level Security
-
-Regional row-level security (RLS) controls which data each user can see.
-
-- **Security table:** `security` maps each `user_email` to a `region`
-- **Role:** `regional_access`
-- **Filter on `security`:**
-
-```DAX
-dim_customer[region] = LOOKUPVALUE(security[region],security[user_email], USERPRINCIPALNAME())
-```
-
-- **How it works:** the filter flows from `security` to `dim_customer` by region, and then to the fact tables, so each user only sees their own region's data
-- **Testing:** validated with **View as** in Power BI Desktop using sample user emails
+Lookup table used for row-level security (RLS). It maps each user to one region.
 
 | Column | Description |
 |---|---|
@@ -216,6 +203,24 @@ A table that holds all DAX measures in one place (the underscore keeps it at the
 | total_orders | Total number of orders |
 | total_active_customer | Number of customers with activity |
 | base_total_customer | Base count of all customers |
+
+---
+
+## Relationships
+
+All relationships are one-to-many, from a dimension (one side) to a fact (many side).
+
+| One side | Many side |
+|---|---|
+| dim_customer | fact_sales, fact_order_process |
+| dim_product | fact_sales, fact_inventory, fact_promotion_coverage |
+| dim_geo | fact_sales (bill-to city and ship-to city) |
+| dim_campaign | fact_campaign_spend, fact_promotion_coverage |
+| dim_shipmode | fact_sales |
+| dim_order_flags | fact_sales, fact_order_process |
+| dim_date | fact_sales, fact_order_process, fact_inventory, fact_campaign_spend, fact_sales_targets |
+
+---
 
 ## DAX Calculations
 
@@ -239,17 +244,18 @@ order_to_pay = DATEDIFF(fact_order_process[order_date], fact_order_process[pay_d
 
 ---
 
-## Relationships
+## Row-Level Security
 
-All relationships are one-to-many, from a dimension (one side) to a fact (many side).
+Regional row-level security (RLS) controls which data each user can see.
 
-| One side | Many side |
-|---|---|
-| dim_customer | fact_sales, fact_order_process |
-| dim_product | fact_sales, fact_inventory, fact_promotion_coverage |
-| dim_geo | fact_sales (bill-to city and ship-to city) |
-| dim_campaign | fact_campaign_spend, fact_promotion_coverage |
-| dim_shipmode | fact_sales |
-| dim_order_flags | fact_sales, fact_order_process |
-| dim_date | fact_sales, fact_order_process, fact_inventory, fact_campaign_spend, fact_sales_targets |
-| security | dim_customer (filters by region for RLS) |
+- **Security table:** `security` maps each `user_email` to a `region`
+- **Role:** `regional_access`
+- **Filter on `dim_customer`:**
+
+```DAX
+dim_customer[region] = LOOKUPVALUE(security[region], security[user_email], USERPRINCIPALNAME())
+```
+
+- **How it works:** the formula finds the logged-in user's region in `security` and filters `dim_customer` to that region. The filter then flows to the fact tables through the relationships, so each user only sees their own region's data
+- **Note:** this setup assumes each user has one region. A user listed with more than one region would see no data
+- **Testing:** validated with **View as** in Power BI Desktop using sample user emails
