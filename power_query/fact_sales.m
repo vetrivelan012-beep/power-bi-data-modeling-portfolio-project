@@ -7,6 +7,7 @@
 //          order flag and geo keys, remove text columns,
 //          rename to snake_case, set order_date type
 // ============================================================
+
 let
     Source = order_line_items,
     #"Merged Queries" = Table.NestedJoin(Source, {"OrderID"}, orders, {"OrderID"}, "orders", JoinKind.LeftOuter),
