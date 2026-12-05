@@ -6,6 +6,7 @@
 // Steps:   keep needed columns, look up customer_id, add ship,
 //          delivery, invoice and pay dates, rename, reorder
 // ============================================================
+
 let
     Source = orders,
     #"Removed Other Columns" = Table.SelectColumns(Source,{"CustomerName", "OrderID", "OrderDate"}),
